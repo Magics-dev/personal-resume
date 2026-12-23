@@ -44,7 +44,9 @@ export const frontAPI = {
   // 获取项目
   getProjects: () => api.get('/projects'),
   // 获取教育背景
-  getEducation: () => api.get('/education')
+  getEducation: () => api.get('/education'),
+  // 获取文章列表
+  getArticles: () => api.get('/articles')
 }
 
 export const adminAPI = {
@@ -69,5 +71,10 @@ export const adminAPI = {
   // 教育背景管理
   createEducation: (data: any) => api.post('/admin/education', data),
   updateEducation: (id: number, data: any) => api.put(`/admin/education/${id}`, data),
-  deleteEducation: (id: number) => api.delete(`/admin/education/${id}`)
+  deleteEducation: (id: number) => api.delete(`/admin/education/${id}`),
+  // 文章管理
+  getArticles: () => api.get('/admin/articles'),
+  createArticle: (data: any) => api.post('/admin/articles', data),
+  updateArticle: (id: number, data: any) => api.put(`/admin/articles/${id}`, data),
+  deleteArticle: (id: number) => api.delete(`/admin/articles/${id}`)
 }

@@ -90,14 +90,14 @@ const handleLogin = async () => {
           body: JSON.stringify(loginForm)
         })
 
-        const data = await response.text()
+        const data = await response.json()
 
-        if (data === 'success') {
-          localStorage.setItem('adminToken', 'admin-token')
+        if (data.success) {
+          localStorage.setItem('adminToken', data.token)
           ElMessage.success('登录成功')
           router.push('/admin/dashboard')
         } else {
-          ElMessage.error('用户名或密码错误')
+          ElMessage.error(data.message || '用户名或密码错误')
         }
       } catch (error) {
         ElMessage.error('登录失败，请稍后重试')
@@ -137,8 +137,8 @@ const handleLogin = async () => {
   backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 24px;
-  padding: 40px;
-  width: 400px;
+  padding: clamp(24px, 5vw, 40px);
+  width: min(400px, 90vw);
   position: relative;
   z-index: 1;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -151,7 +151,7 @@ const handleLogin = async () => {
 
 .login-header h1 {
   color: #ffffff;
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 5vw, 2rem);
   margin-bottom: 10px;
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
   -webkit-background-clip: text;

@@ -66,19 +66,14 @@ const getTechArray = (techString) => {
 
 <style scoped>
 .experience {
-  padding: 60px 20px;
+  padding: clamp(40px, 8vw, 60px) 16px;
   min-height: 100vh;
   background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
 }
 
 .experience-header {
   text-align: center;
-  margin-bottom: 60px;
-}
-
-.experience-header {
-  text-align: center;
-  margin-bottom: 60px;
+  margin-bottom: clamp(30px, 6vw, 60px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -87,7 +82,7 @@ const getTechArray = (techString) => {
 }
 
 .experience-header h1 {
-  font-size: 2.5rem;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
   color: #ffffff;
   margin-bottom: 20px;
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
@@ -240,5 +235,53 @@ const getTechArray = (techString) => {
   background: rgba(0, 245, 255, 0.1);
   border-color: rgba(0, 245, 255, 0.3);
   color: #00f5ff;
+}
+
+/* ===== 移动端响应式 ===== */
+@media (max-width: 639px) {
+  /* 返回按钮改为相对定位 */
+  .return-btn {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: flex-start;
+    margin-bottom: 8px;
+  }
+
+  /* 隐藏时间轴线 */
+  .timeline::before {
+    display: none;
+  }
+
+  /* 重置时间轴偏移 */
+  .timeline-item {
+    padding-left: 0;
+    margin-bottom: 24px;
+  }
+
+  /* 隐藏标记圆圈 */
+  .timeline-marker {
+    display: none;
+  }
+
+  /* 卡片内边距缩小 */
+  .experience-card {
+    padding: 20px;
+  }
+
+  /* 卡片 hover 效果减弱 */
+  .experience-card:hover {
+    transform: translateX(4px);
+  }
+
+  /* 公司 + 日期上下堆叠 */
+  .exp-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .exp-period {
+    align-self: flex-start;
+  }
 }
 </style>

@@ -7,7 +7,7 @@
 
     <div class="contact-content">
       <el-row :gutter="40">
-        <el-col :span="12">
+        <el-col :xs="24" :sm="12">
           <div class="contact-info">
             <h2>联系信息</h2>
             <div class="info-list">
@@ -25,7 +25,7 @@
               </div>
               <div class="info-item" v-if="profile.linkedin">
                 <el-icon><Link /></el-icon>
-                <a :href="profile.linkedin" target="_blank">{{ profile.linkedin }}</a>
+                <a :href="profile.linkedin" target="_blank">CSDN</a>
               </div>
             </div>
           </div>
@@ -46,7 +46,7 @@
           </div>
         </el-col>
 
-        <el-col :span="12">
+        <el-col :xs="24" :sm="12">
           <div class="contact-form">
             <h2>发送消息</h2>
             <el-form
@@ -168,18 +168,18 @@ const openUrl = (url) => {
 
 <style scoped>
 .contact {
-  padding: 60px 20px;
+  padding: clamp(40px, 8vw, 60px) 16px;
   min-height: 100vh;
   background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
 }
 
 .contact-header {
   text-align: center;
-  margin-bottom: 60px;
+  margin-bottom: clamp(30px, 6vw, 60px);
 }
 
 .contact-header h1 {
-  font-size: 2.5rem;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
   color: #ffffff;
   margin-bottom: 20px;
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
@@ -205,7 +205,7 @@ const openUrl = (url) => {
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  padding: 30px;
+  padding: clamp(20px, 4vw, 30px);
   color: #ffffff;
 }
 
@@ -250,8 +250,8 @@ const openUrl = (url) => {
 }
 
 .social-icons .el-button {
-  width: 60px;
-  height: 60px;
+  width: clamp(48px, 10vw, 60px);
+  height: clamp(48px, 10vw, 60px);
   font-size: 1.2rem;
 }
 
@@ -265,5 +265,28 @@ const openUrl = (url) => {
 
 .submit-btn:hover {
   background: linear-gradient(45deg, #00d9ff, #e500ff);
+}
+
+/* 移动端：表单卡片堆叠间距 + 标签置顶 */
+.contact-info {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 639px) {
+  .contact-form :deep(.el-form-item) {
+    display: block;
+  }
+  .contact-form :deep(.el-form-item__label) {
+    float: none;
+    display: block;
+    text-align: left;
+    padding-bottom: 4px;
+  }
+}
+
+@media (min-width: 640px) {
+  .contact-info {
+    margin-bottom: 0;
+  }
 }
 </style>

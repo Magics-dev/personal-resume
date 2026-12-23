@@ -154,19 +154,14 @@ const renderChart = () => {
 
 <style scoped>
 .skills {
-  padding: 60px 20px;
+  padding: clamp(40px, 8vw, 60px) 16px;
   min-height: 100vh;
   background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
 }
 
 .skills-header {
   text-align: center;
-  margin-bottom: 60px;
-}
-
-.skills-header {
-  text-align: center;
-  margin-bottom: 60px;
+  margin-bottom: clamp(30px, 6vw, 60px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -175,7 +170,7 @@ const renderChart = () => {
 }
 
 .skills-header h1 {
-  font-size: 2.5rem;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
   color: #ffffff;
   margin-bottom: 20px;
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
@@ -237,8 +232,23 @@ const renderChart = () => {
 
 .skills-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+/* 平板: 两列 */
+@media (min-width: 640px) {
+  .skills-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+/* 桌面: 自适应多列 */
+@media (min-width: 1024px) {
+  .skills-list {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
 }
 
 .skill-item {
@@ -296,6 +306,17 @@ const renderChart = () => {
 
 .chart-container {
   width: 100%;
-  height: 400px;
+  height: clamp(280px, 50vw, 400px);
+}
+
+/* 移动端返回按钮 */
+@media (max-width: 639px) {
+  .return-btn {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: flex-start;
+    margin-bottom: 8px;
+  }
 }
 </style>

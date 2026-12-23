@@ -10,18 +10,19 @@
 
     <div class="profile-content">
       <el-row :gutter="40">
-        <el-col :span="8">
+        <el-col :xs="24" :sm="8">
           <div class="avatar-section">
             <el-upload
               class="avatar-uploader"
-              action="/api/upload"
+              action="/api/admin/upload"
+              :headers="uploadHeaders"
               :show-file-list="false"
               :on-success="handleAvatarSuccess"
               :before-upload="beforeAvatarUpload"
             >
               <el-avatar
                 :size="150"
-                :src="profileForm.avatar || 'https://via.placeholder.com/150x150'"
+                :src="profileForm.avatar || ''"
                 class="avatar"
               >
                 <el-icon><User /></el-icon>
@@ -34,7 +35,7 @@
           </div>
         </el-col>
 
-        <el-col :span="16">
+        <el-col :xs="24" :sm="16">
           <div class="form-section">
             <el-form
               ref="profileFormRef"
@@ -72,8 +73,8 @@
                 <el-input v-model="profileForm.github" placeholder="请输入GitHub地址" />
               </el-form-item>
 
-              <el-form-item label="LinkedIn" prop="linkedin">
-                <el-input v-model="profileForm.linkedin" placeholder="请输入LinkedIn地址" />
+              <el-form-item label="CSDN" prop="linkedin">
+                <el-input v-model="profileForm.linkedin" placeholder="请输入CSDN地址" />
               </el-form-item>
 
               <el-form-item>
@@ -102,8 +103,12 @@ import { ArrowLeft, User, Camera } from '@element-plus/icons-vue'
 
 const profileFormRef = ref()
 const loading = ref(false)
+const uploadHeaders = {
+  Authorization: `Bearer ${localStorage.getItem('adminToken') || ''}`
+}
 
 const profileForm = reactive({
+  id: null,
   name: '',
   title: '',
   intro: '',
@@ -126,7 +131,7 @@ const rules = {
 onMounted(async () => {
   try {
     const response = await frontAPI.getProfile()
-    Object.assign(profileForm, { ...response })
+    Object.assign(profileForm, { ...response.data })
   } catch (error) {
     console.error('获取个人信息失败:', error)
     ElMessage.error('加载数据失败')
@@ -154,7 +159,7 @@ const updateProfile = async () => {
 }
 
 const handleAvatarSuccess = (response) => {
-  profileForm.avatar = response.url || 'https://via.placeholder.com/150x150'
+  profileForm.avatar = response.url || ''
   ElMessage.success('头像上传成功')
 }
 
@@ -185,11 +190,12 @@ const beforeAvatarUpload = (file) => {
   align-items: center;
   gap: 20px;
   margin-bottom: 30px;
+  flex-wrap: wrap;
 }
 
 .admin-header h1 {
   color: #ffffff;
-  font-size: 1.8rem;
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -244,7 +250,8 @@ const beforeAvatarUpload = (file) => {
 }
 
 .submit-btn {
-  width: 200px;
+  width: 100%;
+  max-width: 200px;
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
   border: none;
   height: 45px;
@@ -253,5 +260,21 @@ const beforeAvatarUpload = (file) => {
 
 .submit-btn:hover {
   background: linear-gradient(45deg, #00d9ff, #e500ff);
+}
+
+/* 移动端：头像居中 + 表单标签置顶 */
+@media (max-width: 639px) {
+  .avatar-section {
+    margin-bottom: 24px;
+  }
+  .form-section :deep(.el-form-item) {
+    display: block;
+  }
+  .form-section :deep(.el-form-item__label) {
+    float: none;
+    display: block;
+    text-align: left;
+    padding-bottom: 4px;
+  }
 }
 </style>

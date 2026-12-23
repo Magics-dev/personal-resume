@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS user_info (
     name VARCHAR(50) NOT NULL,
     title VARCHAR(100),
     avatar VARCHAR(255),
+    bio TEXT,
     intro TEXT,
     email VARCHAR(100),
     phone VARCHAR(20),
@@ -71,6 +72,22 @@ CREATE TABLE IF NOT EXISTS education (
     start_date DATE NOT NULL,
     end_date DATE,
     description TEXT,
+    sort_order INT DEFAULT 0,
+    created_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 文章表
+CREATE TABLE IF NOT EXISTS article (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(200) NOT NULL,
+    content TEXT,
+    summary VARCHAR(500),
+    cover_image VARCHAR(255),
+    tags VARCHAR(255),
+    status VARCHAR(20) DEFAULT 'draft',
+    is_top INT DEFAULT 0,
+    view_count INT DEFAULT 0,
     sort_order INT DEFAULT 0,
     created_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP

@@ -27,6 +27,16 @@ const routes = [
     component: () => import('../views/front/Projects.vue')
   },
   {
+    path: '/articles',
+    name: 'Articles',
+    component: () => import('../views/front/Articles.vue')
+  },
+  {
+    path: '/articles/:id',
+    name: 'ArticleDetail',
+    component: () => import('../views/front/ArticleDetail.vue')
+  },
+  {
     path: '/contact',
     name: 'Contact',
     component: () => import('../views/front/Contact.vue')
@@ -35,6 +45,10 @@ const routes = [
     path: '/admin',
     name: 'AdminLogin',
     component: () => import('../views/admin/Login.vue')
+  },
+  {
+    path: '/admin/login',
+    redirect: '/admin'
   },
   {
     path: '/admin/dashboard',
@@ -71,6 +85,18 @@ const routes = [
     name: 'AdminEducation',
     component: () => import('../views/admin/Education.vue'),
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/admin/articles',
+    name: 'AdminArticles',
+    component: () => import('../views/admin/Articles.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/admin/articles/editor/:id?',
+    name: 'AdminArticleEditor',
+    component: () => import('../views/admin/ArticleEditor.vue'),
+    meta: { requiresAuth: true }
   }
 ]
 
@@ -81,7 +107,8 @@ const router = createRouter({
 
 // 简单的路由守卫
 router.beforeEach((to, from, next) => {
-  const isAuthenticated = localStorage.getItem('adminToken') === 'admin-token'
+  const token = localStorage.getItem('adminToken')
+  const isAuthenticated = token && token.length > 10
 
   if (to.meta.requiresAuth && !isAuthenticated) {
     next('/admin')

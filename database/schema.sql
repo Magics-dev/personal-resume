@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS user_info (
     name VARCHAR(50) NOT NULL,
     title VARCHAR(100),
     avatar VARCHAR(255),
+    bio TEXT,
     intro TEXT,
     email VARCHAR(100),
     phone VARCHAR(20),
@@ -78,6 +79,22 @@ CREATE TABLE IF NOT EXISTS education (
     updated_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
+-- 文章表
+CREATE TABLE IF NOT EXISTS article (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(200) NOT NULL,
+    content TEXT,
+    summary VARCHAR(500),
+    cover_image VARCHAR(255),
+    tags VARCHAR(255),
+    status VARCHAR(20) DEFAULT 'draft',
+    is_top INT DEFAULT 0,
+    view_count INT DEFAULT 0,
+    sort_order INT DEFAULT 0,
+    created_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
 -- 网站配置表
 CREATE TABLE IF NOT EXISTS site_config (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -112,8 +129,8 @@ INSERT INTO work_experience (company, position, start_date, end_date, descriptio
 ('XYZ互联网公司', '前端开发工程师', '2020-06-01', '2021-12-31', '参与多个Web应用开发，负责UI组件库建设', 'React, JavaScript, Ant Design', 2);
 
 INSERT INTO project (name, description, tech_stack, demo_url, github_url, image_url, sort_order) VALUES
-('个人博客系统', '基于Vue3和Spring Boot的博客系统，支持Markdown编辑', 'Vue3, Spring Boot, MySQL, Element Plus', 'https://demo.example.com', 'https://github.com/zhangsan/blog', 'https://via.placeholder.com/400x200', 1),
-('电商平台', 'B2C电商平台，包含商品管理、订单系统、支付功能', 'React, Node.js, MongoDB, Express', 'https://shop.example.com', 'https://github.com/zhangsan/shop', 'https://via.placeholder.com/400x200', 2);
+('个人博客系统', '基于Vue3和Spring Boot的博客系统，支持Markdown编辑', 'Vue3, Spring Boot, MySQL, Element Plus', 'https://demo.example.com', 'https://github.com/zhangsan/blog', '', 1),
+('电商平台', 'B2C电商平台，包含商品管理、订单系统、支付功能', 'React, Node.js, MongoDB, Express', 'https://shop.example.com', 'https://github.com/zhangsan/shop', '', 2);
 
 INSERT INTO education (school, major, degree, start_date, end_date, description, sort_order) VALUES
 ('某某大学', '计算机科学与技术', '本科', '2016-09-01', '2020-06-30', '主修课程：数据结构、算法设计、软件工程等', 1);

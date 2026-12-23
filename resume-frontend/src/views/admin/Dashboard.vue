@@ -6,8 +6,8 @@
     </div>
 
     <div class="stats-cards">
-      <el-row :gutter="20">
-        <el-col :span="6">
+      <el-row :gutter="20" justify="center">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <div class="stat-card">
             <div class="stat-icon primary">
               <el-icon><User /></el-icon>
@@ -18,7 +18,7 @@
             </div>
           </div>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <div class="stat-card">
             <div class="stat-icon success">
               <el-icon><TrendCharts /></el-icon>
@@ -29,7 +29,7 @@
             </div>
           </div>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <div class="stat-card">
             <div class="stat-icon warning">
               <el-icon><OfficeBuilding /></el-icon>
@@ -40,7 +40,7 @@
             </div>
           </div>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <div class="stat-card">
             <div class="stat-icon danger">
               <el-icon><FolderOpened /></el-icon>
@@ -51,34 +51,57 @@
             </div>
           </div>
         </el-col>
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
+          <div class="stat-card">
+            <div class="stat-icon info">
+              <el-icon><Document /></el-icon>
+            </div>
+            <div class="stat-content">
+              <h3>文章数量</h3>
+              <p>{{ articles.length }}</p>
+            </div>
+          </div>
+        </el-col>
       </el-row>
     </div>
 
     <div class="quick-actions">
       <h2>快捷操作</h2>
-      <el-row :gutter="20">
-        <el-col :span="6">
+      <el-row :gutter="20" justify="center">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <el-card class="action-card" @click="$router.push('/admin/profile')">
             <el-icon><EditPen /></el-icon>
             <h3>编辑个人资料</h3>
           </el-card>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <el-card class="action-card" @click="$router.push('/admin/skills')">
             <el-icon><TrendCharts /></el-icon>
             <h3>管理技能</h3>
           </el-card>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <el-card class="action-card" @click="$router.push('/admin/experience')">
             <el-icon><OfficeBuilding /></el-icon>
             <h3>管理经历</h3>
           </el-card>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <el-card class="action-card" @click="$router.push('/admin/projects')">
             <el-icon><FolderOpened /></el-icon>
             <h3>管理项目</h3>
+          </el-card>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="8" :lg="4">
+          <el-card class="action-card" @click="$router.push('/admin/education')">
+            <el-icon><Reading /></el-icon>
+            <h3>管理教育</h3>
+          </el-card>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="8" :lg="4">
+          <el-card class="action-card" @click="$router.push('/admin/articles')">
+            <el-icon><Document /></el-icon>
+            <h3>管理文章</h3>
           </el-card>
         </el-col>
       </el-row>
@@ -105,7 +128,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { adminAPI, frontAPI } from '@/api'
-import { User, TrendCharts, OfficeBuilding, FolderOpened, EditPen } from '@element-plus/icons-vue'
+import { User, TrendCharts, OfficeBuilding, FolderOpened, Document, EditPen, Reading } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -113,6 +136,7 @@ const profile = ref({})
 const skills = ref([])
 const experiences = ref([])
 const projects = ref([])
+const articles = ref([])
 const recentUpdates = ref([
   { id: 1, content: '创建了新项目：个人博客系统', time: '2小时前', type: 'success' },
   { id: 2, content: '更新了技能列表', time: '1天前', type: 'primary' },
@@ -127,17 +151,19 @@ const logout = () => {
 
 onMounted(async () => {
   try {
-    const [profileRes, skillsRes, experiencesRes, projectsRes] = await Promise.all([
+    const [profileRes, skillsRes, experiencesRes, projectsRes, articlesRes] = await Promise.all([
       adminAPI.getProfile(),
       frontAPI.getSkills(),
       frontAPI.getExperiences(),
-      frontAPI.getProjects()
+      frontAPI.getProjects(),
+      frontAPI.getArticles()
     ])
 
     profile.value = profileRes.data
     skills.value = skillsRes.data
     experiences.value = experiencesRes.data
     projects.value = projectsRes.data
+    articles.value = articlesRes.data
   } catch (error) {
     console.error('获取数据失败:', error)
     ElMessage.error('加载数据失败')
@@ -158,10 +184,12 @@ onMounted(async () => {
   align-items: center;
   margin-bottom: 30px;
   color: #ffffff;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .dashboard-header h1 {
-  font-size: 1.8rem;
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -177,11 +205,20 @@ onMounted(async () => {
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  padding: 25px;
+  padding: 20px;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 16px;
   transition: all 0.3s ease;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 640px) {
+  .stat-card {
+    margin-bottom: 0;
+    padding: 25px;
+    gap: 20px;
+  }
 }
 
 .stat-card:hover {
@@ -190,14 +227,15 @@ onMounted(async () => {
 }
 
 .stat-icon {
-  width: 60px;
-  height: 60px;
+  width: clamp(48px, 10vw, 60px);
+  height: clamp(48px, 10vw, 60px);
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   color: white;
+  flex-shrink: 0;
 }
 
 .stat-icon.primary {
@@ -214,6 +252,10 @@ onMounted(async () => {
 
 .stat-icon.danger {
   background: linear-gradient(45deg, #ff0066, #cc0044);
+}
+
+.stat-icon.info {
+  background: linear-gradient(45deg, #00f5ff, #0088cc);
 }
 
 .stat-content h3 {
@@ -246,6 +288,13 @@ onMounted(async () => {
   transition: all 0.3s ease;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 16px;
+}
+
+@media (min-width: 640px) {
+  .action-card {
+    margin-bottom: 0;
+  }
 }
 
 .action-card:hover {

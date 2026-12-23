@@ -3,7 +3,7 @@
     <div class="hero-section">
       <div class="hero-content">
         <div class="hero-avatar">
-          <el-avatar :size="120" src="https://via.placeholder.com/120x120" />
+          <el-avatar :size="120" :src="profile.avatar" :icon="User" />
         </div>
         <h1 class="hero-name">{{ profile.name }}</h1>
         <p class="hero-title">{{ profile.title }}</p>
@@ -18,7 +18,7 @@
           <el-button v-if="profile.linkedin" type="primary" circle>
             <el-icon><Link /></el-icon>
             <a :href="profile.linkedin" target="_blank" style="color: white; text-decoration: none;">
-              LinkedIn
+              CSDN
             </a>
           </el-button>
         </div>
@@ -33,29 +33,35 @@
     </div>
 
     <div class="quick-links">
-      <el-row :gutter="20">
-        <el-col :span="6">
+      <el-row :gutter="20" justify="center">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <el-card class="quick-link-card" @click="$router.push('/about')">
             <el-icon><User /></el-icon>
             <h3>关于我</h3>
           </el-card>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <el-card class="quick-link-card" @click="$router.push('/skills')">
             <el-icon><TrendCharts /></el-icon>
             <h3>技能</h3>
           </el-card>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <el-card class="quick-link-card" @click="$router.push('/experience')">
             <el-icon><OfficeBuilding /></el-icon>
             <h3>经历</h3>
           </el-card>
         </el-col>
-        <el-col :span="6">
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
           <el-card class="quick-link-card" @click="$router.push('/projects')">
             <el-icon><FolderOpened /></el-icon>
             <h3>项目</h3>
+          </el-card>
+        </el-col>
+        <el-col :xs="24" :sm="12" :md="8" :lg="{ span: 4 }">
+          <el-card class="quick-link-card" @click="$router.push('/articles')">
+            <el-icon><Document /></el-icon>
+            <h3>文章</h3>
           </el-card>
         </el-col>
       </el-row>
@@ -66,12 +72,13 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { frontAPI } from '@/api'
-import { User, TrendCharts, OfficeBuilding, FolderOpened, Link } from '@element-plus/icons-vue'
+import { User, TrendCharts, OfficeBuilding, FolderOpened, Document, Link } from '@element-plus/icons-vue'
 
 const profile = ref({
   name: '加载中...',
   title: '',
   intro: '',
+  avatar: '',
   github: '',
   linkedin: ''
 })
@@ -113,9 +120,10 @@ onMounted(async () => {
 }
 
 .hero-name {
-  font-size: 3rem;
+  font-size: clamp(2rem, 6vw, 3rem);
   font-weight: bold;
   margin-bottom: 10px;
+  padding: 0 16px;
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -123,17 +131,19 @@ onMounted(async () => {
 }
 
 .hero-title {
-  font-size: 1.5rem;
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
   color: #00f5ff;
   margin-bottom: 20px;
+  padding: 0 16px;
 }
 
 .hero-intro {
-  font-size: 1.1rem;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
   color: #ffffff;
-  max-width: 600px;
+  max-width: min(600px, 90vw);
   margin: 0 auto 30px;
   opacity: 0.9;
+  padding: 0 16px;
 }
 
 .hero-social {
@@ -176,7 +186,7 @@ onMounted(async () => {
 .quick-links {
   position: relative;
   z-index: 2;
-  padding: 60px 20px;
+  padding: clamp(40px, 8vw, 60px) 16px;
   background: rgba(0, 0, 0, 0.5);
 }
 
@@ -186,6 +196,14 @@ onMounted(async () => {
   transition: all 0.3s ease;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 16px;
+}
+
+/* 平板+ 去掉卡片底部间距（grid gutter 已处理） */
+@media (min-width: 640px) {
+  .quick-link-card {
+    margin-bottom: 0;
+  }
 }
 
 .quick-link-card:hover {

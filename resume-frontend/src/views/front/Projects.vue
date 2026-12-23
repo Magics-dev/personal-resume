@@ -17,7 +17,7 @@
         <div v-for="project in projects" :key="project.id" class="project-card">
           <div class="project-image">
             <el-image
-              :src="project.imageUrl || 'https://via.placeholder.com/400x200'"
+              :src="project.imageUrl || ''"
               fit="cover"
               class="image"
             >
@@ -81,19 +81,14 @@ const openUrl = (url) => {
 
 <style scoped>
 .projects {
-  padding: 60px 20px;
+  padding: clamp(40px, 8vw, 60px) 16px;
   min-height: 100vh;
   background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
 }
 
 .projects-header {
   text-align: center;
-  margin-bottom: 60px;
-}
-
-.projects-header {
-  text-align: center;
-  margin-bottom: 60px;
+  margin-bottom: clamp(30px, 6vw, 60px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -102,7 +97,7 @@ const openUrl = (url) => {
 }
 
 .projects-header h1 {
-  font-size: 2.5rem;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
   color: #ffffff;
   margin-bottom: 20px;
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
@@ -150,8 +145,24 @@ const openUrl = (url) => {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 30px;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+/* 平板: 两列 */
+@media (min-width: 640px) {
+  .projects-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+}
+
+/* 桌面: 自适应多列 */
+@media (min-width: 1024px) {
+  .projects-grid {
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 30px;
+  }
 }
 
 .project-card {
@@ -164,13 +175,19 @@ const openUrl = (url) => {
 }
 
 .project-card:hover {
-  transform: translateY(-10px);
+  transform: translateY(-5px);
   box-shadow: 0 20px 40px rgba(0, 245, 255, 0.2);
   border-color: rgba(0, 245, 255, 0.3);
 }
 
+@media (min-width: 640px) {
+  .project-card:hover {
+    transform: translateY(-10px);
+  }
+}
+
 .project-image {
-  height: 200px;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
 }
 
@@ -225,6 +242,18 @@ const openUrl = (url) => {
 
 .project-links {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+/* 移动端返回按钮 */
+@media (max-width: 639px) {
+  .return-btn {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: flex-start;
+    margin-bottom: 8px;
+  }
 }
 </style>

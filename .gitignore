@@ -27,6 +27,8 @@ mvnw.cmd
 # ============ Node / Vue / Vite ============
 node_modules/
 dist/
+.env
+*.env
 .env.local
 .env.*.local
 *.log
@@ -41,6 +43,15 @@ vite.config.*.timestamp-*
 
 # Editor
 .vscode/settings.json
+
+# Claude Code 本地配置（可能含权限记录/命令，不提交）
+.claude/
+
+# ============ 运行时上传文件 ============
+resume-backend/uploads/
+
+# 本地临时截图
+/*.png
 
 # ============ OS ============
 Thumbs.db

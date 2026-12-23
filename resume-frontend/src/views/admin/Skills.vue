@@ -6,102 +6,82 @@
         返回仪表盘
       </el-button>
       <h1>技能管理</h1>
-      <el-button type="success" @click="showAddDialog = true">
+      <el-button type="success" @click="openAdd">
         <el-icon><Plus /></el-icon>
         添加技能
       </el-button>
     </div>
 
     <div class="skills-content">
-      <div class="skills-table">
-        <el-table :data="skills" style="width: 100%" stripe>
-          <el-table-column prop="name" label="技能名称" width="200">
+      <div class="table-wrapper">
+        <el-table :data="skills" style="width: 100%">
+          <el-table-column prop="name" label="技能名称" min-width="160" />
+          <el-table-column prop="categoryName" label="分类" width="140">
+            <template #default="{ row }">{{ row.categoryName || '其他' }}</template>
+          </el-table-column>
+          <el-table-column prop="level" label="熟练度" min-width="200">
             <template #default="{ row }">
-              <el-input v-if="row.editing" v-model="row.name" size="small" />
-              <span v-else>{{ row.name }}</span>
+              <el-progress :percentage="row.level" :color="getLevelColor(row.level)" />
             </template>
           </el-table-column>
-          <el-table-column prop="level" label="熟练度" width="200">
+          <el-table-column prop="sortOrder" label="排序" width="100" align="center" />
+          <el-table-column label="操作" width="160" fixed="right">
             <template #default="{ row }">
-              <el-slider
-                v-if="row.editing"
-                v-model="row.level"
-                :min="0"
-                :max="100"
-                show-input
-              />
-              <el-progress v-else :percentage="row.level" :color="getLevelColor(row.level)" />
-            </template>
-          </el-table-column>
-          <el-table-column prop="sortOrder" label="排序" width="150">
-            <template #default="{ row }">
-              <el-input-number
-                v-if="row.editing"
-                v-model="row.sortOrder"
-                :min="0"
-                size="small"
-              />
-              <span v-else>{{ row.sortOrder }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="250">
-            <template #default="{ row }">
-              <el-button
-                v-if="row.editing"
-                type="success"
-                size="small"
-                @click="saveSkill(row)"
-              >
-                保存
-              </el-button>
-              <el-button
-                v-if="row.editing"
-                type="info"
-                size="small"
-                @click="cancelEdit(row)"
-              >
-                取消
-              </el-button>
-              <el-button
-                v-if="!row.editing"
-                type="primary"
-                size="small"
-                @click="editSkill(row)"
-              >
-                编辑
-              </el-button>
-              <el-button
-                v-if="!row.editing"
-                type="danger"
-                size="small"
-                @click="deleteSkill(row.id)"
-              >
-                删除
-              </el-button>
+              <el-button type="primary" size="small" @click="openEdit(row)">编辑</el-button>
+              <el-button type="danger" size="small" @click="deleteSkill(row.id)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
       </div>
 
-      <!-- 添加技能对话框 -->
+      <!-- 移动端卡片视图 -->
+      <div class="mobile-card-list">
+        <div v-for="skill in skills" :key="skill.id" class="mobile-card">
+          <div class="mobile-card-head">
+            <h3>{{ skill.name }}</h3>
+            <el-tag size="small" effect="dark" type="info">{{ skill.categoryName || '其他' }}</el-tag>
+          </div>
+          <div class="mobile-card-field">
+            <span class="field-label">熟练度</span>
+            <div class="field-value">
+              <el-progress :percentage="skill.level" :color="getLevelColor(skill.level)" />
+            </div>
+          </div>
+          <div class="mobile-card-field">
+            <span class="field-label">排序</span>
+            <span class="field-value">{{ skill.sortOrder }}</span>
+          </div>
+          <div class="mobile-card-actions">
+            <el-button type="primary" size="small" @click="openEdit(skill)">编辑</el-button>
+            <el-button type="danger" size="small" plain @click="deleteSkill(skill.id)">删除</el-button>
+          </div>
+        </div>
+        <div v-if="!skills.length" class="mobile-empty">暂无数据</div>
+      </div>
+
+      <!-- 添加/编辑技能对话框 -->
       <el-dialog
-        v-model="showAddDialog"
-        title="添加技能"
-        width="500px"
-        :before-close="handleAddDialogClose"
+        v-model="dialogVisible"
+        :title="isEdit ? '编辑技能' : '添加技能'"
+        width="min(520px, 92vw)"
+        append-to-body
+        @closed="handleDialogClose"
       >
         <el-form
-          ref="addSkillFormRef"
-          :model="newSkill"
+          ref="skillFormRef"
+          :model="skillForm"
           :rules="skillRules"
           label-width="80px"
         >
           <el-form-item label="技能名称" prop="name">
-            <el-input v-model="newSkill.name" placeholder="请输入技能名称" />
+            <el-input v-model="skillForm.name" placeholder="请输入技能名称" />
+          </el-form-item>
+          <el-form-item label="分类" prop="categoryName">
+            <el-input v-model="skillForm.categoryName" placeholder="请输入分类名（如：前端技术）" />
           </el-form-item>
           <el-form-item label="熟练度" prop="level">
             <el-slider
-              v-model="newSkill.level"
+              v-model="skillForm.level"
               :min="0"
               :max="100"
               show-input
@@ -109,7 +89,7 @@
           </el-form-item>
           <el-form-item label="排序" prop="sortOrder">
             <el-input-number
-              v-model="newSkill.sortOrder"
+              v-model="skillForm.sortOrder"
               :min="0"
               placeholder="请输入排序"
             />
@@ -117,8 +97,10 @@
         </el-form>
         <template #footer>
           <span class="dialog-footer">
-            <el-button @click="showAddDialog = false">取消</el-button>
-            <el-button type="primary" @click="addSkill">确定</el-button>
+            <el-button @click="dialogVisible = false">取消</el-button>
+            <el-button type="primary" :loading="saving" @click="submitSkill">
+              {{ isEdit ? '保存' : '确定' }}
+            </el-button>
           </span>
         </template>
       </el-dialog>
@@ -127,18 +109,22 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { adminAPI, frontAPI } from '@/api'
 import { ArrowLeft, Plus } from '@element-plus/icons-vue'
 
 const skills = ref([])
-const showAddDialog = ref(false)
-const addSkillFormRef = ref()
-const loading = ref(false)
+const dialogVisible = ref(false)
+const skillFormRef = ref()
+const editingId = ref(null)
+const saving = ref(false)
 
-const newSkill = reactive({
+const isEdit = computed(() => editingId.value !== null)
+
+const skillForm = reactive({
   name: '',
+  categoryName: '',
   level: 50,
   sortOrder: 0
 })
@@ -149,16 +135,40 @@ const skillRules = {
   sortOrder: [{ required: true, message: '请设置排序', trigger: 'blur' }]
 }
 
-onMounted(async () => {
+// 分类名 → ID 映射表
+const categoryNameToId = new Map([
+  ['前端技术', 1],
+  ['后端技术', 2],
+  ['数据库', 3],
+  ['工具软件', 4]
+])
+
+const getCategoryName = (categoryId) => {
+  for (const [name, id] of categoryNameToId) {
+    if (id === categoryId) return name
+  }
+  return '其他'
+}
+
+const resolveCategoryId = (categoryName) => {
+  if (!categoryName) return null
+  const trimmed = categoryName.trim()
+  if (categoryNameToId.has(trimmed)) return categoryNameToId.get(trimmed)
+  const newId = categoryNameToId.size + 1
+  categoryNameToId.set(trimmed, newId)
+  return newId
+}
+
+onMounted(() => {
   loadSkills()
 })
 
 const loadSkills = async () => {
   try {
     const response = await frontAPI.getSkills()
-    skills.value = response.data.map(skill => ({
+    skills.value = (response.data || []).map(skill => ({
       ...skill,
-      editing: false
+      categoryName: getCategoryName(skill.categoryId)
     }))
   } catch (error) {
     console.error('获取技能列表失败:', error)
@@ -166,45 +176,51 @@ const loadSkills = async () => {
   }
 }
 
-const editSkill = (skill) => {
-  skill.editing = true
+const openAdd = () => {
+  editingId.value = null
+  skillForm.name = ''
+  skillForm.categoryName = ''
+  skillForm.level = 50
+  skillForm.sortOrder = 0
+  dialogVisible.value = true
 }
 
-const cancelEdit = (skill) => {
-  skill.editing = false
-  loadSkills()
+const openEdit = (skill) => {
+  editingId.value = skill.id
+  skillForm.name = skill.name || ''
+  skillForm.categoryName = skill.categoryName || ''
+  skillForm.level = skill.level ?? 50
+  skillForm.sortOrder = skill.sortOrder ?? 0
+  dialogVisible.value = true
 }
 
-const saveSkill = async (skill) => {
-  try {
-    await adminAPI.updateSkill(skill.id, {
-      name: skill.name,
-      level: skill.level,
-      sortOrder: skill.sortOrder
-    })
-    ElMessage.success('技能更新成功')
-    skill.editing = false
-  } catch (error) {
-    ElMessage.error('更新失败')
-    console.error('更新失败:', error)
-  }
-}
+const submitSkill = async () => {
+  if (!skillFormRef.value) return
 
-const addSkill = async () => {
-  if (!addSkillFormRef.value) return
-
-  await addSkillFormRef.value.validate(async (valid) => {
-    if (valid) {
-      try {
-        await adminAPI.createSkill(newSkill)
-        ElMessage.success('技能添加成功')
-        showAddDialog.value = false
-        resetNewSkill()
-        loadSkills()
-      } catch (error) {
-        ElMessage.error('添加失败')
-        console.error('添加失败:', error)
+  await skillFormRef.value.validate(async (valid) => {
+    if (!valid) return
+    saving.value = true
+    try {
+      const payload = {
+        name: skillForm.name.trim(),
+        categoryId: resolveCategoryId(skillForm.categoryName),
+        level: skillForm.level,
+        sortOrder: skillForm.sortOrder
       }
+      if (isEdit.value) {
+        await adminAPI.updateSkill(editingId.value, payload)
+        ElMessage.success('技能更新成功')
+      } else {
+        await adminAPI.createSkill(payload)
+        ElMessage.success('技能添加成功')
+      }
+      dialogVisible.value = false
+      loadSkills()
+    } catch (error) {
+      ElMessage.error(isEdit.value ? '更新失败' : '添加失败')
+      console.error(error)
+    } finally {
+      saving.value = false
     }
   })
 }
@@ -216,7 +232,6 @@ const deleteSkill = async (id) => {
       cancelButtonText: '取消',
       type: 'warning'
     })
-
     await adminAPI.deleteSkill(id)
     ElMessage.success('删除成功')
     loadSkills()
@@ -228,15 +243,9 @@ const deleteSkill = async (id) => {
   }
 }
 
-const resetNewSkill = () => {
-  newSkill.name = ''
-  newSkill.level = 50
-  newSkill.sortOrder = 0
-}
-
-const handleAddDialogClose = () => {
-  resetNewSkill()
-  addSkillFormRef.value?.clearValidate()
+const handleDialogClose = () => {
+  editingId.value = null
+  skillFormRef.value?.clearValidate()
 }
 
 const getLevelColor = (level) => {
@@ -259,11 +268,15 @@ const getLevelColor = (level) => {
   align-items: center;
   gap: 20px;
   margin-bottom: 30px;
+  flex-wrap: wrap;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .admin-header h1 {
   color: #ffffff;
-  font-size: 1.8rem;
+  font-size: clamp(1.3rem, 4vw, 1.8rem);
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -276,39 +289,128 @@ const getLevelColor = (level) => {
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  padding: 30px;
+  padding: clamp(16px, 3vw, 30px);
+  max-width: 1000px;
+  margin: 0 auto;
 }
 
-.skills-table {
-  margin-top: 20px;
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-.skills-table :deep(.el-table) {
-  background: rgba(255, 255, 255, 0.02);
+/* 移动端卡片视图（桌面端隐藏） */
+.mobile-card-list {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mobile-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mobile-card-head h3 {
   color: #ffffff;
+  font-size: 1.05rem;
+  margin: 0;
+  word-break: break-word;
 }
 
-.skills-table :deep(.el-table th) {
+.mobile-card-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: #cccccc;
+}
+
+.field-label {
+  color: #00f5ff;
+  flex-shrink: 0;
+  width: 56px;
+}
+
+.field-value {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.mobile-card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mobile-card-actions .el-button {
+  flex: 1;
+  margin-left: 0;
+}
+
+.mobile-empty {
+  text-align: center;
+  color: #888;
+  padding: 30px 0;
+}
+
+.skills-content :deep(.el-table) {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: rgba(0, 245, 255, 0.1);
+  --el-table-row-hover-bg-color: rgba(0, 245, 255, 0.06);
+  --el-table-border-color: rgba(255, 255, 255, 0.08);
+  --el-table-text-color: #d4d4d4;
+  --el-table-header-text-color: #00f5ff;
+  background: transparent;
+}
+
+.skills-content :deep(.el-table th.el-table__cell) {
   background: rgba(0, 245, 255, 0.1);
   color: #00f5ff;
   border-bottom: 2px solid rgba(0, 245, 255, 0.2);
 }
 
-.skills-table :deep(.el-table td) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+.skills-content :deep(.el-table td.el-table__cell) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.skills-table :deep(.el-input__inner) {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+.skills-content :deep(.el-table__inner-wrapper::before) {
+  display: none;
 }
 
-.skills-table :deep(.el-slider__button) {
-  background: #00f5ff;
-}
-
-.skills-table :deep(.el-progress-bar__outer) {
+.skills-content :deep(.el-progress-bar__outer) {
   background-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 639px) {
+  .admin-header {
+    gap: 12px;
+  }
+  .skills-content {
+    padding: 12px;
+  }
+  .table-wrapper {
+    display: none;
+  }
+  .mobile-card-list {
+    display: flex;
+  }
 }
 </style>

@@ -10,6 +10,9 @@ import com.resume.entity.Project;
 import com.resume.service.ProjectService;
 import com.resume.entity.Education;
 import com.resume.service.EducationService;
+import com.resume.entity.Article;
+import com.resume.service.ArticleService;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:5173"})
 @RequestMapping("/api")
 public class FrontController {
 
@@ -36,18 +38,13 @@ public class FrontController {
     @Autowired
     private EducationService educationService;
 
+    @Autowired
+    private ArticleService articleService;
+
     @GetMapping("/profile")
     public UserInfo getProfile() {
-        UserInfo userInfo = new UserInfo();
-        userInfo.setId(1L);
-        userInfo.setName("开发者");
-        userInfo.setTitle("全栈开发工程师");
-        userInfo.setIntro("热爱技术，追求卓越");
-        userInfo.setEmail("developer@example.com");
-        userInfo.setPhone("13800138000");
-        userInfo.setGithub("https://github.com/developer");
-        userInfo.setLinkedin("https://linkedin.com/in/developer");
-        return userInfo;
+        UserInfo userInfo = userInfoService.getById(1L);
+        return userInfo != null ? userInfo : new UserInfo();
     }
 
     @GetMapping("/skills")
@@ -68,6 +65,24 @@ public class FrontController {
     @GetMapping("/education")
     public List<Education> getEducation() {
         return educationService.list();
+    }
+
+    @GetMapping("/articles")
+    public List<Article> getArticles() {
+        // 前台只返回已发布的文章，草稿仅在后台接口可见
+        return articleService.lambdaQuery()
+                .eq(Article::getStatus, "published")
+                .list();
+    }
+
+    // 阅读数 +1（不改动 updated_time）
+    @PostMapping("/articles/{id}/view")
+    public void incrementArticleView(@PathVariable Long id) {
+        articleService.update(
+            new UpdateWrapper<Article>()
+                .eq("id", id)
+                .setSql("view_count = COALESCE(view_count, 0) + 1, updated_time = updated_time")
+        );
     }
 
     @PostMapping("/contact")

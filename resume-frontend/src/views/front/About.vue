@@ -14,7 +14,7 @@
 
     <div class="about-content">
       <el-row :gutter="40">
-        <el-col :span="12">
+        <el-col :xs="24" :sm="12">
           <div class="info-card">
             <h2>个人信息</h2>
             <div class="info-item">
@@ -34,12 +34,12 @@
               <a v-if="profile.github" :href="profile.github" target="_blank" class="link">{{ profile.github }}</a>
             </div>
             <div class="info-item">
-              <strong>LinkedIn：</strong>
+              <strong>CSDN：</strong>
               <a v-if="profile.linkedin" :href="profile.linkedin" target="_blank" class="link">{{ profile.linkedin }}</a>
             </div>
           </div>
         </el-col>
-        <el-col :span="12">
+        <el-col :xs="24" :sm="12">
           <div class="intro-card">
             <h2>个人简介</h2>
             <p>{{ profile.intro }}</p>
@@ -114,14 +114,14 @@ onMounted(async () => {
 
 <style scoped>
 .about {
-  padding: 60px 20px;
+  padding: clamp(40px, 8vw, 60px) 16px;
   min-height: 100vh;
   background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
 }
 
 .about-header {
   text-align: center;
-  margin-bottom: 60px;
+  margin-bottom: clamp(30px, 6vw, 60px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -154,8 +154,19 @@ onMounted(async () => {
   margin-right: 0;
 }
 
+/* 移动端卡片堆叠间距 */
+.info-card {
+  margin-bottom: 20px;
+}
+
+@media (min-width: 640px) {
+  .info-card {
+    margin-bottom: 0;
+  }
+}
+
 .about-header h1 {
-  font-size: 2.5rem;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
   color: #ffffff;
   margin-bottom: 20px;
   background: linear-gradient(45deg, #00f5ff, #ff00ff);
@@ -171,26 +182,15 @@ onMounted(async () => {
   margin: 0 auto;
 }
 
-.return-btn {
-  background: linear-gradient(45deg, #00f5ff, #ff00ff);
-  border: none;
-  color: white;
-  padding: 10px 20px;
-  border-radius: 25px;
-  font-weight: bold;
-  box-shadow: 0 4px 15px rgba(0, 245, 255, 0.3);
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-}
-
-.return-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 245, 255, 0.5);
-  background: linear-gradient(45deg, #00d9ff, #e500ff);
-}
-
-.return-btn .el-icon {
-  margin-right: 8px;
+/* 移动端：返回按钮改为相对定位，不在角落 */
+@media (max-width: 639px) {
+  .return-btn {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: flex-start;
+    margin-bottom: 8px;
+  }
 }
 
 .about-content {
